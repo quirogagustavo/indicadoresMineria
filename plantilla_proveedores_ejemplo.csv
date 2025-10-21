@@ -1,0 +1,6 @@
+razon_social,cuit,localidad,rubro,categoria,proveedor_principal,categoria_arca,facturacion_anual
+Proveedor Ejemplo SA,20123456786,Proveedores Locales de la Comunidad,Servicios,Servicios de Salud,si,A,"1.500.000,00"
+Transporte del Sur SRL,20987654326,Proveedores Locales Provinciales,Servicios,"Servicios de Transporte, Logística y Warehouse",no,B,"2.500.000,50"
+Equipos Industriales SA,23456789013,Proveedores del Resto de Argentina,Bienes,"Maquinaria Pesada, Equipos de Obra y Repuestos",si,C,"5.000.000,00"
+Seguridad Integral SRL,27890123452,Proveedores Locales de la Comunidad,Servicios,Servicios Seguridad,no,D,"800.000,00"
+Productos Químicos del Norte SA,30123456781,Proveedores Extranjeros,Bienes,"Productos Químicos, Combustibles y Lubricantes",si,E,"3.500.000,75"
