@@ -6,11 +6,15 @@ Sistema completo de registro y gestión de proveedores locales con frontend en R
 
 ### Frontend (React 18.2.0)
 - ✅ Sistema de autenticación (Login/Registro)
+- ✅ **Sistema de navegación por pestañas** (Proveedores / Fichas de Acción)
 - ✅ Formulario completo de registro de proveedores
+- ✅ **Formulario de Fichas de Acción/Proyecto/Programa** ⭐ NUEVO
 - ✅ Validación en tiempo real de CUIT
 - ✅ Categorías dinámicas según rubro (Bienes/Servicios)
+- ✅ **Selección múltiple de rubros económicos** ⭐ NUEVO
 - ✅ Campo de categoría fiscal ARCA (A-F)
 - ✅ Lista de proveedores con filtros y búsqueda
+- ✅ **Lista de fichas de acción con información resumida** ⭐ NUEVO
 - ✅ Edición y eliminación de registros
 - ✅ **Importación CSV masiva** con validación
 - ✅ Modal de ayuda con formato CSV
@@ -24,15 +28,22 @@ Sistema completo de registro y gestión de proveedores locales con frontend en R
 - ✅ API RESTful completa
 - ✅ Autenticación con Laravel Sanctum
 - ✅ Gestión de usuarios y tokens
-- ✅ Validación de datos en servidor
-- ✅ Validación de CUIT con algoritmo oficial AFIP
-- ✅ **Importación CSV masiva** con reporte de errores
-- ✅ Categorías ARCA (Agencia de Recaudación y Control Aduanero)
-- ✅ Formato argentino para facturación (punto/coma)
+- ✅ **Módulo de Proveedores Locales**
+  - Validación de datos en servidor
+  - Validación de CUIT con algoritmo oficial AFIP
+  - Importación CSV masiva con reporte de errores
+  - Categorías ARCA (Agencia de Recaudación y Control Aduanero)
+  - Formato argentino para facturación (punto/coma)
+- ✅ **Módulo de Fichas de Acción/Proyecto/Programa** ⭐ NUEVO
+  - Gestión completa de acciones y proyectos
+  - Rubros económicos múltiples
+  - Información de responsables
+  - Planificación temporal y presupuesto
+  - Registro de metas y riesgos
 - ✅ Soft deletes
 - ✅ Filtros y búsqueda avanzada
 - ✅ Estadísticas
-- ✅ Asociación de proveedores por usuario
+- ✅ Asociación de registros por usuario
 - ✅ Endpoints organizados y documentados
 
 ## 🚀 Instalación

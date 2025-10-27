@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8001/api';
 
 // Función para obtener headers con token
 const getAuthHeaders = () => {
@@ -12,7 +12,10 @@ const proveedorService = {
   // Obtener todos los proveedores con filtros
   getProveedores: async (params = {}) => {
     try {
-      const response = await axios.get(`${API_URL}/proveedores-locales`, { params });
+      const response = await axios.get(`${API_URL}/proveedores-locales`, { 
+        params,
+        headers: getAuthHeaders()
+      });
       return response.data;
     } catch (error) {
       throw error.response?.data || error.message;
@@ -22,7 +25,9 @@ const proveedorService = {
   // Obtener un proveedor por ID
   getProveedorById: async (id) => {
     try {
-      const response = await axios.get(`${API_URL}/proveedores-locales/${id}`);
+      const response = await axios.get(`${API_URL}/proveedores-locales/${id}`, {
+        headers: getAuthHeaders()
+      });
       return response.data;
     } catch (error) {
       throw error.response?.data || error.message;

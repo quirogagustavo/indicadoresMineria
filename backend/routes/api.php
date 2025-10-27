@@ -5,6 +5,10 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProveedorLocalController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\FichaAccionController;
+use App\Http\Controllers\PoliticaContratacionController;
+use App\Http\Controllers\CapacitacionController;
+use App\Http\Controllers\EmpleadoController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,21 +31,23 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
 });
 
-// Rutas públicas de proveedores locales (solo lectura)
+// Rutas públicas de proveedores locales (solo lectura de opciones)
 Route::prefix('proveedores-locales')->group(function () {
-    Route::get('/', [ProveedorLocalController::class, 'index']);
-    Route::get('/estadisticas', [ProveedorLocalController::class, 'estadisticas']);
     Route::get('/localidades', [ProveedorLocalController::class, 'localidades']);
     Route::get('/rubros', [ProveedorLocalController::class, 'rubros']);
     Route::get('/categorias-bienes', [ProveedorLocalController::class, 'getCategoriasBienes']);
     Route::get('/categorias-servicios', [ProveedorLocalController::class, 'getCategoriasServicios']);
     Route::get('/categorias-arca', [ProveedorLocalController::class, 'categoriasArca']);
-    Route::get('/{id}', [ProveedorLocalController::class, 'show'])->where('id', '[0-9]+');
 });
 
 // Rutas protegidas de proveedores locales (requieren autenticación)
 Route::middleware('auth:sanctum')->prefix('proveedores-locales')->group(function () {
-    // Rutas de importación (deben ir antes de las rutas con parámetros)
+    // Rutas de listado y detalle
+    Route::get('/', [ProveedorLocalController::class, 'index']);
+    Route::get('/estadisticas', [ProveedorLocalController::class, 'estadisticas']);
+    Route::get('/{id}', [ProveedorLocalController::class, 'show'])->where('id', '[0-9]+');
+    
+    // Rutas de importación
     Route::get('/csv-formato', [ImportController::class, 'formatoCsv']);
     Route::post('/importar', [ImportController::class, 'importarProveedores']);
     
@@ -49,6 +55,49 @@ Route::middleware('auth:sanctum')->prefix('proveedores-locales')->group(function
     Route::post('/', [ProveedorLocalController::class, 'store']);
     Route::put('/{id}', [ProveedorLocalController::class, 'update']);
     Route::delete('/{id}', [ProveedorLocalController::class, 'destroy']);
+});
+
+// Rutas públicas de fichas de acción (solo opciones)
+Route::prefix('fichas-accion')->group(function () {
+    Route::get('/rubros-economicos', [FichaAccionController::class, 'rubrosEconomicos']);
+});
+
+// Rutas protegidas de fichas de acción (requieren autenticación)
+Route::middleware('auth:sanctum')->prefix('fichas-accion')->group(function () {
+    Route::get('/', [FichaAccionController::class, 'index']);
+    Route::get('/{id}', [FichaAccionController::class, 'show'])->where('id', '[0-9]+');
+    Route::post('/', [FichaAccionController::class, 'store']);
+    Route::put('/{id}', [FichaAccionController::class, 'update']);
+    Route::delete('/{id}', [FichaAccionController::class, 'destroy']);
+    Route::post('/importar', [FichaAccionController::class, 'importarCSV']);
+});
+
+// Rutas protegidas de políticas de contratación (requieren autenticación)
+Route::middleware('auth:sanctum')->prefix('politicas-contratacion')->group(function () {
+    Route::get('/', [PoliticaContratacionController::class, 'index']);
+    Route::get('/{id}', [PoliticaContratacionController::class, 'show'])->where('id', '[0-9]+');
+    Route::post('/', [PoliticaContratacionController::class, 'store']);
+    Route::put('/{id}', [PoliticaContratacionController::class, 'update']);
+    Route::delete('/{id}', [PoliticaContratacionController::class, 'destroy']);
+});
+
+// Rutas protegidas de capacitaciones (requieren autenticación)
+Route::middleware('auth:sanctum')->prefix('capacitaciones')->group(function () {
+    Route::get('/', [CapacitacionController::class, 'index']);
+    Route::get('/{id}', [CapacitacionController::class, 'show'])->where('id', '[0-9]+');
+    Route::post('/', [CapacitacionController::class, 'store']);
+    Route::put('/{id}', [CapacitacionController::class, 'update']);
+    Route::delete('/{id}', [CapacitacionController::class, 'destroy']);
+    Route::get('/{id}/descargar', [CapacitacionController::class, 'descargarArchivo']);
+});
+
+// Rutas protegidas de empleados (requieren autenticación)
+Route::middleware('auth:sanctum')->prefix('empleados')->group(function () {
+    Route::get('/', [EmpleadoController::class, 'index']);
+    Route::get('/{id}', [EmpleadoController::class, 'show'])->where('id', '[0-9]+');
+    Route::post('/', [EmpleadoController::class, 'store']);
+    Route::put('/{id}', [EmpleadoController::class, 'update']);
+    Route::delete('/{id}', [EmpleadoController::class, 'destroy']);
 });
 
 // Si necesitas proteger las rutas con autenticación, descomenta:

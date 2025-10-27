@@ -22,11 +22,11 @@ class ProveedorLocalController extends Controller
         }
 
         // Filtros
-        if ($request->has('localidad')) {
+        if ($request->filled('localidad')) {
             $query->where('localidad', $request->localidad);
         }
 
-        if ($request->has('search')) {
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
                 $q->where('razon_social', 'like', "%{$search}%")

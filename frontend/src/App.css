@@ -19,6 +19,18 @@ body {
   flex-direction: column;
 }
 
+.main-content {
+  margin-left: 250px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.3s ease;
+}
+
+.main-content.sidebar-collapsed {
+  margin-left: 0;
+}
+
 .App-header {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
@@ -30,7 +42,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  max-width: 1400px;
+  max-width: 100%;
   margin: 0 auto;
 }
 
@@ -186,5 +198,15 @@ body {
   .formulario-container,
   .listado-container {
     padding: 1rem;
+  }
+
+  .main-content {
+    margin-left: 0;
+  }
+
+  @media (max-width: 768px) {
+    .main-content.sidebar-collapsed {
+      margin-left: 0;
+    }
   }
 }

@@ -4,7 +4,7 @@ import authService from '../services/authService';
 import ProveedorForm from './ProveedorForm';
 import './ProveedorList.css';
 
-const ProveedorList = ({ onNuevo, onImportar, isAuthenticated: isAuthenticatedProp }) => {
+const ProveedorList = ({ onNuevo, onImportar, onLogin, isAuthenticated: isAuthenticatedProp }) => {
   const [proveedores, setProveedores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -22,7 +22,13 @@ const ProveedorList = ({ onNuevo, onImportar, isAuthenticated: isAuthenticatedPr
       ? isAuthenticatedProp 
       : authService.isAuthenticated();
     setIsAuthenticated(authenticated);
-    loadProveedores();
+    
+    // Solo cargar si está autenticado
+    if (authenticated) {
+      loadProveedores();
+    } else {
+      setLoading(false); // Detener loading si no está autenticado
+    }
   }, [filters, isAuthenticatedProp]);
 
   const loadProveedores = async () => {
@@ -32,7 +38,10 @@ const ProveedorList = ({ onNuevo, onImportar, isAuthenticated: isAuthenticatedPr
       setProveedores(data);
     } catch (error) {
       console.error('Error al cargar proveedores:', error);
-      alert('Error al cargar la lista de proveedores');
+      // No mostrar alert si no está autenticado
+      if (authService.isAuthenticated()) {
+        alert('Error al cargar la lista de proveedores');
+      }
     } finally {
       setLoading(false);
     }
@@ -88,47 +97,76 @@ const ProveedorList = ({ onNuevo, onImportar, isAuthenticated: isAuthenticatedPr
 
   return (
     <div className="proveedor-list-container">
-      <div className="list-header">
-        <h2>Proveedores Locales</h2>
-        {isAuthenticated && (
-          <div style={{ display: 'flex', gap: '10px' }}>
-            {onImportar && (
-              <button 
-                className="btn btn-secondary"
-                onClick={onImportar}
-                style={{
-                  backgroundColor: '#6c757d',
-                  color: 'white',
-                }}
-              >
-                📥 Importar CSV
-              </button>
-            )}
-            {onNuevo && (
-              <button 
-                className="btn btn-primary"
-                onClick={onNuevo}
-              >
-                + Nuevo Proveedor
-              </button>
-            )}
+      {isAuthenticated && (
+        <>
+          <div className="list-header">
+            <h2>Proveedores Locales</h2>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              {onImportar && (
+                <button 
+                  className="btn btn-secondary"
+                  onClick={onImportar}
+                  style={{
+                    backgroundColor: '#6c757d',
+                    color: 'white',
+                  }}
+                >
+                  📥 Importar CSV
+                </button>
+              )}
+              {onNuevo && (
+                <button 
+                  className="btn btn-primary"
+                  onClick={onNuevo}
+                >
+                  + Nuevo Proveedor
+                </button>
+              )}
+            </div>
           </div>
-        )}
-      </div>
 
-      <div className="filters">
-        <input
-          type="text"
-          name="search"
-          placeholder="Buscar por razón social, CUIT o rubro..."
-          value={filters.search}
-          onChange={handleFilterChange}
-          className="search-input"
-        />
-      </div>
+          <div className="filters">
+            <input
+              type="text"
+              name="search"
+              placeholder="Buscar por razón social, CUIT o rubro..."
+              value={filters.search}
+              onChange={handleFilterChange}
+              className="search-input"
+            />
+          </div>
+        </>
+      )}
 
       {loading ? (
         <div className="loading">Cargando proveedores...</div>
+      ) : !isAuthenticated ? (
+        <div className="login-message" style={{
+          textAlign: 'center',
+          padding: '60px 20px',
+          backgroundColor: '#f8f9fa',
+          borderRadius: '8px',
+          marginTop: '20px'
+        }}>
+          <div style={{ fontSize: '48px', marginBottom: '20px' }}>🔒</div>
+          <h3 style={{ marginBottom: '15px', color: '#495057' }}>
+            Inicia sesión para ver tus proveedores
+          </h3>
+          <p style={{ color: '#6c757d', marginBottom: '25px' }}>
+            Necesitas una cuenta para gestionar tus proveedores locales
+          </p>
+          <button 
+            className="btn btn-primary"
+            onClick={onLogin || (() => window.location.reload())}
+            style={{
+              padding: '12px 30px',
+              fontSize: '16px',
+              cursor: 'pointer'
+            }}
+          >
+            Iniciar Sesión
+          </button>
+        </div>
       ) : (
         <div className="table-container">
           <table className="proveedores-table">
@@ -139,8 +177,7 @@ const ProveedorList = ({ onNuevo, onImportar, isAuthenticated: isAuthenticatedPr
                 <th>Localidad de Proveedores</th>
                 <th>Rubro</th>
                 <th>Proveedor Principal</th>
-                {!isAuthenticated && <th>Cargado por</th>}
-                {isAuthenticated && <th>Acciones</th>}
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -156,39 +193,28 @@ const ProveedorList = ({ onNuevo, onImportar, isAuthenticated: isAuthenticatedPr
                         {proveedor.proveedor_principal === 'si' ? 'Sí' : 'No'}
                       </span>
                     </td>
-                    {!isAuthenticated && (
-                      <td>
-                        <span className="user-badge">
-                          {proveedor.user?.name || 'Desconocido'}
-                        </span>
-                      </td>
-                    )}
-                    {isAuthenticated && (
-                      <td className="actions">
-                        <button
-                          className="btn-icon btn-edit"
-                          onClick={() => handleEdit(proveedor.id)}
-                          title="Editar"
-                        >
-                          ✏️
-                        </button>
-                        <button
-                          className="btn-icon btn-delete"
-                          onClick={() => handleDelete(proveedor.id)}
-                          title="Eliminar"
-                        >
-                          🗑️
-                        </button>
-                      </td>
-                    )}
+                    <td className="actions">
+                      <button
+                        className="btn-icon btn-edit"
+                        onClick={() => handleEdit(proveedor.id)}
+                        title="Editar"
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        className="btn-icon btn-delete"
+                        onClick={() => handleDelete(proveedor.id)}
+                        title="Eliminar"
+                      >
+                        🗑️
+                      </button>
+                    </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={isAuthenticated ? "6" : "6"} className="no-data">
-                    {isAuthenticated 
-                      ? 'No has registrado proveedores aún' 
-                      : 'No se encontraron proveedores'}
+                  <td colSpan="6" className="no-data">
+                    No has registrado proveedores aún
                   </td>
                 </tr>
               )}

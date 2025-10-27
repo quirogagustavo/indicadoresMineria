@@ -20,7 +20,7 @@ function ImportarCSV({ onImportComplete }) {
         return;
       }
       
-      const response = await axios.get('http://localhost:8000/api/proveedores-locales/csv-formato', {
+      const response = await axios.get('http://localhost:8001/api/proveedores-locales/csv-formato', {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -66,7 +66,7 @@ function ImportarCSV({ onImportComplete }) {
       formData.append('file', archivo);
 
       const response = await axios.post(
-        'http://localhost:8000/api/proveedores-locales/importar',
+        'http://localhost:8001/api/proveedores-locales/importar',
         formData,
         {
           headers: {
