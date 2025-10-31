@@ -4,6 +4,10 @@ import './Sidebar.css';
 const Sidebar = ({ usuario, onLogout, vistaActual, onCambiarVista, collapsed, onToggle }) => {
   const [proveedoresOpen, setProveedoresOpen] = useState(true);
   const [empleoOpen, setEmpleoOpen] = useState(false);
+  const [administracionOpen, setAdministracionOpen] = useState(false);
+
+  // Verificar si el usuario es super_admin
+  const isSuperAdmin = usuario?.rol === 'super_admin';
 
   const handleProveedoresClick = () => {
     setProveedoresOpen(!proveedoresOpen);
@@ -11,6 +15,10 @@ const Sidebar = ({ usuario, onLogout, vistaActual, onCambiarVista, collapsed, on
 
   const handleEmpleoClick = () => {
     setEmpleoOpen(!empleoOpen);
+  };
+
+  const handleAdministracionClick = () => {
+    setAdministracionOpen(!administracionOpen);
   };
 
   const handleSubMenuClick = (vista) => {
@@ -92,6 +100,46 @@ const Sidebar = ({ usuario, onLogout, vistaActual, onCambiarVista, collapsed, on
               </li>
             </ul>
           </li>
+
+          {/* Sección de Administración - Solo para super_admin */}
+          {isSuperAdmin && (
+            <li className="menu-item">
+              <div 
+                className={`menu-item-header ${administracionOpen ? 'active' : ''}`}
+                onClick={handleAdministracionClick}
+              >
+                <span className="menu-item-icon">⚙️</span>
+                <span className="menu-item-title">Administración</span>
+                <span className={`menu-item-arrow ${administracionOpen ? 'open' : ''}`}>
+                  ▶
+                </span>
+              </div>
+              
+              <ul className={`submenu ${administracionOpen ? 'open' : ''}`}>
+                <li 
+                  className={`submenu-item ${vistaActual === 'verificacion' ? 'active' : ''}`}
+                  onClick={() => handleSubMenuClick('verificacion')}
+                >
+                  <span className="submenu-icon">🔍</span>
+                  Verificar Empresas
+                </li>
+                <li 
+                  className={`submenu-item ${vistaActual === 'empresas-mineras' ? 'active' : ''}`}
+                  onClick={() => handleSubMenuClick('empresas-mineras')}
+                >
+                  <span className="submenu-icon">🏢</span>
+                  Empresas Mineras
+                </li>
+                <li 
+                  className={`submenu-item ${vistaActual === 'usuarios' ? 'active' : ''}`}
+                  onClick={() => handleSubMenuClick('usuarios')}
+                >
+                  <span className="submenu-icon">👥</span>
+                  Usuarios
+                </li>
+              </ul>
+            </li>
+          )}
         </ul>
 
         <div className="sidebar-footer">
@@ -103,7 +151,14 @@ const Sidebar = ({ usuario, onLogout, vistaActual, onCambiarVista, collapsed, on
                 </div>
                 <div className="user-details">
                   <p className="user-name">{usuario.name}</p>
-                  <p className="user-role">Administrador</p>
+                  <p className="user-role">
+                    {usuario.rol === 'super_admin' ? 'Super Admin' : 
+                     usuario.rol === 'admin_empresa' ? 'Admin Empresa' : 
+                     'Usuario'}
+                  </p>
+                  {usuario.empresa_minera && (
+                    <p className="user-empresa">{usuario.empresa_minera.nombre}</p>
+                  )}
                 </div>
               </div>
               <button onClick={onLogout} className="btn-logout-sidebar">

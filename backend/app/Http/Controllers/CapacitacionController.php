@@ -10,7 +10,7 @@ class CapacitacionController extends Controller
 {
     public function index(Request $request)
     {
-        $capacitaciones = Capacitacion::where('user_id', $request->user()->id)
+        $capacitaciones = Capacitacion::where('empresa_minera_id', $request->user()->empresa_minera_id)
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
@@ -25,7 +25,7 @@ class CapacitacionController extends Controller
             return response()->json(['message' => 'Capacitación no encontrada'], 404);
         }
 
-        if ($capacitacion->user_id !== $request->user()->id) {
+        if ($capacitacion->empresa_minera_id !== $request->user()->empresa_minera_id) {
             return response()->json(['message' => 'No autorizado'], 403);
         }
 
@@ -47,6 +47,7 @@ class CapacitacionController extends Controller
         ]);
 
         $validated['user_id'] = $request->user()->id;
+        $validated['empresa_minera_id'] = $request->user()->empresa_minera_id;
 
         // Manejo del archivo adjunto
         if ($request->hasFile('archivo_adjunto')) {
@@ -69,7 +70,7 @@ class CapacitacionController extends Controller
             return response()->json(['message' => 'Capacitación no encontrada'], 404);
         }
 
-        if ($capacitacion->user_id !== $request->user()->id) {
+        if ($capacitacion->empresa_minera_id !== $request->user()->empresa_minera_id) {
             return response()->json(['message' => 'No autorizado'], 403);
         }
 
@@ -111,7 +112,7 @@ class CapacitacionController extends Controller
             return response()->json(['message' => 'Capacitación no encontrada'], 404);
         }
 
-        if ($capacitacion->user_id !== $request->user()->id) {
+        if ($capacitacion->empresa_minera_id !== $request->user()->empresa_minera_id) {
             return response()->json(['message' => 'No autorizado'], 403);
         }
 
@@ -133,7 +134,7 @@ class CapacitacionController extends Controller
             return response()->json(['message' => 'Capacitación no encontrada'], 404);
         }
 
-        if ($capacitacion->user_id !== $request->user()->id) {
+        if ($capacitacion->empresa_minera_id !== $request->user()->empresa_minera_id) {
             return response()->json(['message' => 'No autorizado'], 403);
         }
 

@@ -22,6 +22,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'empresa_minera_id',
+        'rol',
     ];
 
     /**
@@ -45,6 +47,14 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Relación con empresa minera
+     */
+    public function empresaMinera()
+    {
+        return $this->belongsTo(EmpresaMinera::class, 'empresa_minera_id');
     }
 
     /**

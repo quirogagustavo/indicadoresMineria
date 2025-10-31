@@ -15,9 +15,9 @@ class PoliticaContratacionController extends Controller
     {
         $query = PoliticaContratacion::with('user:id,name,email');
 
-        // Filtrar por usuario autenticado
+        // Filtrar por empresa_minera_id del usuario autenticado
         if ($request->user()) {
-            $query->where('user_id', $request->user()->id);
+            $query->where('empresa_minera_id', $request->user()->empresa_minera_id);
         }
 
         // Ordenamiento
@@ -40,8 +40,8 @@ class PoliticaContratacionController extends Controller
         try {
             $politica = PoliticaContratacion::findOrFail($id);
 
-            // Verificar que el usuario sea el propietario
-            if ($politica->user_id !== $request->user()->id) {
+            // Verificar que la política pertenezca a la empresa del usuario
+            if ($politica->empresa_minera_id !== $request->user()->empresa_minera_id) {
                 return response()->json([
                     'message' => 'No tiene permiso para ver esta política'
                 ], 403);
@@ -87,6 +87,7 @@ class PoliticaContratacionController extends Controller
         try {
             $politica = new PoliticaContratacion($request->all());
             $politica->user_id = $request->user()->id;
+            $politica->empresa_minera_id = $request->user()->empresa_minera_id;
             $politica->save();
 
             return response()->json([
@@ -109,8 +110,8 @@ class PoliticaContratacionController extends Controller
         try {
             $politica = PoliticaContratacion::findOrFail($id);
 
-            // Verificar que el usuario sea el propietario
-            if ($politica->user_id !== $request->user()->id) {
+            // Verificar que la política pertenezca a la empresa del usuario
+            if ($politica->empresa_minera_id !== $request->user()->empresa_minera_id) {
                 return response()->json([
                     'message' => 'No tiene permiso para modificar esta política'
                 ], 403);
@@ -155,8 +156,8 @@ class PoliticaContratacionController extends Controller
         try {
             $politica = PoliticaContratacion::findOrFail($id);
 
-            // Verificar que el usuario sea el propietario
-            if ($politica->user_id !== $request->user()->id) {
+            // Verificar que la política pertenezca a la empresa del usuario
+            if ($politica->empresa_minera_id !== $request->user()->empresa_minera_id) {
                 return response()->json([
                     'message' => 'No tiene permiso para eliminar esta política'
                 ], 403);

@@ -15,9 +15,9 @@ class FichaAccionController extends Controller
     {
         $query = FichaAccion::with('user:id,name,email');
 
-        // Filtrar por usuario autenticado
+        // Filtrar por empresa_minera_id del usuario autenticado
         if ($request->user()) {
-            $query->where('user_id', $request->user()->id);
+            $query->where('empresa_minera_id', $request->user()->empresa_minera_id);
         }
 
         // Filtro por título
@@ -93,6 +93,7 @@ class FichaAccionController extends Controller
         try {
             $data = $request->all();
             $data['user_id'] = $request->user()->id;
+            $data['empresa_minera_id'] = $request->user()->empresa_minera_id;
             
             $ficha = FichaAccion::create($data);
 
@@ -111,10 +112,18 @@ class FichaAccionController extends Controller
     /**
      * Obtener una ficha de acción por ID
      */
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
         try {
             $ficha = FichaAccion::with('user:id,name,email')->findOrFail($id);
+            
+            // Verificar que la ficha pertenezca a la empresa del usuario
+            if ($ficha->empresa_minera_id !== $request->user()->empresa_minera_id) {
+                return response()->json([
+                    'message' => 'No tiene permiso para ver esta ficha de acción'
+                ], 403);
+            }
+            
             return response()->json($ficha);
         } catch (\Exception $e) {
             return response()->json([
@@ -131,8 +140,8 @@ class FichaAccionController extends Controller
         try {
             $ficha = FichaAccion::findOrFail($id);
 
-            // Verificar que el usuario sea el propietario
-            if ($ficha->user_id !== $request->user()->id) {
+            // Verificar que la ficha pertenezca a la empresa del usuario
+            if ($ficha->empresa_minera_id !== $request->user()->empresa_minera_id) {
                 return response()->json([
                     'message' => 'No tiene permiso para modificar esta ficha'
                 ], 403);
@@ -185,8 +194,8 @@ class FichaAccionController extends Controller
         try {
             $ficha = FichaAccion::findOrFail($id);
 
-            // Verificar que el usuario sea el propietario
-            if ($ficha->user_id !== $request->user()->id) {
+            // Verificar que la ficha pertenezca a la empresa del usuario
+            if ($ficha->empresa_minera_id !== $request->user()->empresa_minera_id) {
                 return response()->json([
                     'message' => 'No tiene permiso para eliminar esta ficha'
                 ], 403);

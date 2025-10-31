@@ -10,6 +10,7 @@ class Empleado extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'empresa_minera_id',
         'user_id',
         'dni',
         'cuil',
@@ -24,6 +25,11 @@ class Empleado extends Model
     protected $casts = [
         //
     ];
+
+    public function empresaMinera()
+    {
+        return $this->belongsTo(EmpresaMinera::class, 'empresa_minera_id');
+    }
 
     public function user()
     {

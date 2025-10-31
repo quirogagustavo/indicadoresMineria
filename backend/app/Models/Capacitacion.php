@@ -13,6 +13,7 @@ class Capacitacion extends Model
     protected $table = 'capacitaciones';
 
     protected $fillable = [
+        'empresa_minera_id',
         'user_id',
         'tematica',
         'cantidad_asistentes',
@@ -32,6 +33,11 @@ class Capacitacion extends Model
         'plan_12_meses' => 'boolean',
         'acreditacion_oficial' => 'boolean'
     ];
+
+    public function empresaMinera()
+    {
+        return $this->belongsTo(EmpresaMinera::class, 'empresa_minera_id');
+    }
 
     public function user()
     {

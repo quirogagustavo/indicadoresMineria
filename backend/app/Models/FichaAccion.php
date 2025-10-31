@@ -12,6 +12,7 @@ class FichaAccion extends Model
     protected $table = 'fichas_accion';
 
     protected $fillable = [
+        'empresa_minera_id',
         'user_id',
         'titulo',
         'rubro',
@@ -36,6 +37,12 @@ class FichaAccion extends Model
         'presupuesto_estimado' => 'decimal:2',
         'tiempo_ejecucion_meses' => 'integer',
     ];
+
+    // Relación con Empresa Minera
+    public function empresaMinera()
+    {
+        return $this->belongsTo(EmpresaMinera::class, 'empresa_minera_id');
+    }
 
     // Relación con Usuario
     public function user()

@@ -38,8 +38,16 @@ const ProveedorList = ({ onNuevo, onImportar, onLogin, isAuthenticated: isAuthen
       setProveedores(data);
     } catch (error) {
       console.error('Error al cargar proveedores:', error);
-      // No mostrar alert si no está autenticado
-      if (authService.isAuthenticated()) {
+      
+      // Verificar si es error de empresa no activa
+      if (error.estado_empresa) {
+        const mensajes = {
+          'pendiente_aprobacion': 'Su empresa está pendiente de aprobación. Por favor aguarde la verificación por parte del administrador.',
+          'rechazado': `Su empresa fue rechazada. ${error.notas || 'Contacte al administrador para más información.'}`,
+          'suspendido': `Su empresa está suspendida. ${error.notas || 'Contacte al administrador.'}`
+        };
+        alert(mensajes[error.estado_empresa] || error.message);
+      } else if (authService.isAuthenticated()) {
         alert('Error al cargar la lista de proveedores');
       }
     } finally {
@@ -63,7 +71,18 @@ const ProveedorList = ({ onNuevo, onImportar, onLogin, isAuthenticated: isAuthen
       loadProveedores();
     } catch (error) {
       console.error('Error al eliminar proveedor:', error);
-      alert('Error al eliminar el proveedor');
+      
+      // Verificar si es error de empresa no activa
+      if (error.estado_empresa) {
+        const mensajes = {
+          'pendiente_aprobacion': 'Su empresa está pendiente de aprobación. No puede realizar esta acción.',
+          'rechazado': `Su empresa fue rechazada. ${error.notas || 'Contacte al administrador.'}`,
+          'suspendido': `Su empresa está suspendida. ${error.notas || 'Contacte al administrador.'}`
+        };
+        alert(mensajes[error.estado_empresa] || error.message);
+      } else {
+        alert(error.message || 'Error al eliminar el proveedor');
+      }
     }
   };
 

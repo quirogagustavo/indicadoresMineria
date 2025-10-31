@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import authService from '../services/authService';
 import './Login.css';
 
-const Login = ({ onLoginSuccess }) => {
+const Login = ({ onLoginSuccess, onShowRegisterWithCompany }) => {
   const [isRegister, setIsRegister] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
@@ -190,6 +190,23 @@ const Login = ({ onLoginSuccess }) => {
             </button>
           </p>
         </div>
+
+        {!isRegister && onShowRegisterWithCompany && (
+          <div className="register-company-link">
+            <p className="divider-text">o</p>
+            <button 
+              type="button"
+              className="btn btn-secondary btn-block"
+              onClick={onShowRegisterWithCompany}
+              disabled={loading}
+            >
+              🏢 Registrar Nueva Empresa Minera
+            </button>
+            <p className="register-company-hint">
+              ¿Tu empresa no está registrada? Crea una cuenta para tu empresa aquí
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

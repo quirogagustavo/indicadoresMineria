@@ -212,11 +212,20 @@ const ProveedorForm = ({ proveedorId = null, onSuccess, onCancel }) => {
     } catch (error) {
       console.error('Error al guardar proveedor:', error);
       
-      if (error.errors) {
-        setErrors(error.errors);
+      // Verificar si es error de empresa no activa
+      if (error.estado_empresa) {
+        const mensajes = {
+          'pendiente_aprobacion': 'Su empresa está pendiente de aprobación. No puede registrar proveedores hasta ser aprobada.',
+          'rechazado': `Su empresa fue rechazada. ${error.notas || 'Contacte al administrador.'}`,
+          'suspendido': `Su empresa está suspendida. ${error.notas || 'Contacte al administrador.'}`
+        };
+        alert(mensajes[error.estado_empresa] || error.message);
+      } else {
+        if (error.errors) {
+          setErrors(error.errors);
+        }
+        alert(error.message || 'Error al guardar el proveedor');
       }
-      
-      alert(error.message || 'Error al guardar el proveedor');
     } finally {
       setLoading(false);
     }

@@ -18,6 +18,7 @@ class ProveedorLocal extends Model
      * @var array<int, string>
      */
     protected $fillable = [
+        'empresa_minera_id',
         'user_id',
         'razon_social',
         'cuit',
@@ -83,6 +84,14 @@ class ProveedorLocal extends Model
     public function scopePorLocalidad($query, $localidad)
     {
         return $query->where('localidad', $localidad);
+    }
+
+    /**
+     * Relación con empresa minera
+     */
+    public function empresaMinera()
+    {
+        return $this->belongsTo(EmpresaMinera::class, 'empresa_minera_id');
     }
 
     /**

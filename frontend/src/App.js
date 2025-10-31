@@ -9,26 +9,37 @@ import CapacitacionForm from './components/CapacitacionForm';
 import CapacitacionList from './components/CapacitacionList';
 import EmpleadoForm from './components/EmpleadoForm';
 import EmpleadoList from './components/EmpleadoList';
+import EmpresaMineraForm from './components/EmpresaMineraForm';
+import EmpresaMineraList from './components/EmpresaMineraList';
+import UserForm from './components/UserForm';
+import UserList from './components/UserList';
+import PendingCompanies from './components/PendingCompanies';
 import Login from './components/Login';
+import RegisterWithCompany from './components/RegisterWithCompany';
 import Sidebar from './components/Sidebar';
 import ImportarCSV from './components/ImportarCSV';
 import ImportarCSVFichas from './components/ImportarCSVFichas';
 import proveedorService from './services/proveedorService';
+import empresaMineraService from './services/empresaMineraService';
+import userService from './services/userService';
 import authService from './services/authService';
 import './App.css';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+  const [showRegisterWithCompany, setShowRegisterWithCompany] = useState(false);
   const [proveedorEditar, setProveedorEditar] = useState(null);
   const [fichaEditar, setFichaEditar] = useState(null);
   const [politicaEditar, setPoliticaEditar] = useState(null);
   const [capacitacionEditar, setCapacitacionEditar] = useState(null);
   const [empleadoEditar, setEmpleadoEditar] = useState(null);
+  const [empresaEditar, setEmpresaEditar] = useState(null);
+  const [usuarioEditar, setUsuarioEditar] = useState(null);
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [mostrarImportar, setMostrarImportar] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [vistaActual, setVistaActual] = useState('proveedores'); // 'proveedores', 'fichas', 'politica-contratacion', 'capacitacion', 'empleo-local'
+  const [vistaActual, setVistaActual] = useState('proveedores'); // 'proveedores', 'fichas', 'politica-contratacion', 'capacitacion', 'empleo-local', 'empresas-mineras', 'usuarios'
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   useEffect(() => {
@@ -61,11 +72,37 @@ function App() {
     setRefreshKey(prev => prev + 1);
   };
 
+  const recargarEmpresas = () => {
+    setRefreshKey(prev => prev + 1);
+  };
+
   const handleLoginSuccess = () => {
     setIsAuthenticated(true);
     setCurrentUser(authService.getCurrentUser());
+    setShowRegisterWithCompany(false);
     setMostrarFormulario(false); // Ir al listado después del login
     recargarProveedores();
+  };
+
+  const handleRegisterSuccess = (user, token) => {
+    // Guardar en authService si no lo está ya
+    if (!authService.getToken()) {
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(user));
+    }
+    setIsAuthenticated(true);
+    setCurrentUser(user);
+    setShowRegisterWithCompany(false);
+    setMostrarFormulario(false);
+    recargarProveedores();
+  };
+
+  const handleShowRegisterWithCompany = () => {
+    setShowRegisterWithCompany(true);
+  };
+
+  const handleBackToLogin = () => {
+    setShowRegisterWithCompany(false);
   };
 
   const handleLogout = async () => {
@@ -173,10 +210,6 @@ function App() {
     setMostrarFormulario(true);
   };
 
-  const handleEliminarFicha = async (id) => {
-    // Este método se maneja en FichaAccionList
-  };
-
   const handleGuardarFicha = async (datos) => {
     try {
       setMostrarFormulario(false);
@@ -281,13 +314,130 @@ function App() {
     }
   };
 
+  // Handlers para empresas mineras
+  const handleNuevaEmpresa = () => {
+    if (!isAuthenticated) {
+      alert('Debes iniciar sesión para crear una empresa minera');
+      return;
+    }
+    // Verificar que sea super_admin
+    if (currentUser?.rol !== 'super_admin') {
+      alert('Solo los super administradores pueden gestionar empresas mineras');
+      return;
+    }
+    setEmpresaEditar(null);
+    setProveedorEditar(null);
+    setFichaEditar(null);
+    setPoliticaEditar(null);
+    setCapacitacionEditar(null);
+    setEmpleadoEditar(null);
+    setMostrarFormulario(true);
+  };
+
+  const handleEditarEmpresa = (empresa) => {
+    setEmpresaEditar(empresa);
+    setProveedorEditar(null);
+    setFichaEditar(null);
+    setPoliticaEditar(null);
+    setCapacitacionEditar(null);
+    setEmpleadoEditar(null);
+    setMostrarFormulario(true);
+  };
+
+  const handleGuardarEmpresa = async (datos) => {
+    try {
+      if (empresaEditar) {
+        await empresaMineraService.update(empresaEditar.id, datos);
+        alert('Empresa actualizada correctamente');
+      } else {
+        await empresaMineraService.create(datos);
+        alert('Empresa creada correctamente');
+      }
+      
+      setMostrarFormulario(false);
+      setEmpresaEditar(null);
+      recargarEmpresas();
+    } catch (error) {
+      console.error('Error al guardar:', error);
+      throw error;
+    }
+  };
+
+  // Handlers para usuarios
+  const handleNuevoUsuario = () => {
+    if (!isAuthenticated) {
+      alert('Debes iniciar sesión para crear un usuario');
+      return;
+    }
+    setUsuarioEditar(null);
+    setProveedorEditar(null);
+    setFichaEditar(null);
+    setPoliticaEditar(null);
+    setCapacitacionEditar(null);
+    setEmpleadoEditar(null);
+    setEmpresaEditar(null);
+    setMostrarFormulario(true);
+  };
+
+  const handleEditarUsuario = (usuario) => {
+    setUsuarioEditar(usuario);
+    setProveedorEditar(null);
+    setFichaEditar(null);
+    setPoliticaEditar(null);
+    setCapacitacionEditar(null);
+    setEmpleadoEditar(null);
+    setEmpresaEditar(null);
+    setMostrarFormulario(true);
+  };
+
+  const handleGuardarUsuario = async (datos) => {
+    try {
+      if (usuarioEditar) {
+        await userService.update(usuarioEditar.id, datos);
+        alert('Usuario actualizado correctamente');
+      } else {
+        await userService.create(datos);
+        alert('Usuario creado correctamente');
+      }
+      
+      setMostrarFormulario(false);
+      setUsuarioEditar(null);
+      recargarEmpresas(); // Recargar para actualizar
+    } catch (error) {
+      console.error('Error al guardar:', error);
+      throw error;
+    }
+  };
+
   // Si está en el formulario y no está autenticado, redirigir
   if (mostrarFormulario && !isAuthenticated) {
-    return <Login onLoginSuccess={handleLoginSuccess} />;
+    if (showRegisterWithCompany) {
+      return (
+        <RegisterWithCompany 
+          onSuccess={handleRegisterSuccess}
+          onBackToLogin={handleBackToLogin}
+        />
+      );
+    }
+    return (
+      <Login 
+        onLoginSuccess={handleLoginSuccess}
+        onShowRegisterWithCompany={handleShowRegisterWithCompany}
+      />
+    );
   }
 
-  // Si no está autenticado, mostrar solo login
+  // Si no está autenticado, mostrar login o registro
   if (!isAuthenticated) {
+    if (showRegisterWithCompany) {
+      return (
+        <RegisterWithCompany 
+          onSuccess={handleRegisterSuccess}
+          onBackToLogin={handleBackToLogin}
+        />
+      );
+    }
+    
     return (
       <div className="App">
         <header className="App-header">
@@ -300,7 +450,10 @@ function App() {
         </header>
         <main className="App-main">
           <div className="formulario-container">
-            <Login onLoginSuccess={handleLoginSuccess} />
+            <Login 
+              onLoginSuccess={handleLoginSuccess}
+              onShowRegisterWithCompany={handleShowRegisterWithCompany}
+            />
           </div>
         </main>
       </div>
@@ -333,6 +486,9 @@ function App() {
                 {vistaActual === 'politica-contratacion' && 'Políticas de Contratación'}
                 {vistaActual === 'capacitacion' && 'Política de Capacitación'}
                 {vistaActual === 'empleo-local' && 'Empleo Local'}
+                {vistaActual === 'verificacion' && 'Verificación de Empresas'}
+                {vistaActual === 'empresas-mineras' && 'Gestión de Empresas Mineras'}
+                {vistaActual === 'usuarios' && 'Gestión de Usuarios'}
               </p>
             </div>
           </div>
@@ -370,6 +526,18 @@ function App() {
                   capacitacionId={capacitacionEditar?.id}
                   onSuccess={handleGuardarCapacitacion}
                   onCancel={handleCancelar}
+                />
+              ) : vistaActual === 'empresas-mineras' ? (
+                <EmpresaMineraForm
+                  empresaEditar={empresaEditar}
+                  onGuardar={handleGuardarEmpresa}
+                  onCancelar={handleCancelar}
+                />
+              ) : vistaActual === 'usuarios' ? (
+                <UserForm
+                  userEditar={usuarioEditar}
+                  onGuardar={handleGuardarUsuario}
+                  onCancelar={handleCancelar}
                 />
               ) : (
                 <EmpleadoForm
@@ -434,6 +602,20 @@ function App() {
                   onNuevo={handleNuevoEmpleado}
                   onEditar={handleEditarEmpleado}
                   isAuthenticated={isAuthenticated}
+                />
+              ) : vistaActual === 'verificacion' ? (
+                <PendingCompanies />
+              ) : vistaActual === 'empresas-mineras' ? (
+                <EmpresaMineraList
+                  refreshKey={refreshKey}
+                  onEditar={handleEditarEmpresa}
+                  onNuevo={handleNuevaEmpresa}
+                />
+              ) : vistaActual === 'usuarios' ? (
+                <UserList
+                  refreshKey={refreshKey}
+                  onEditar={handleEditarUsuario}
+                  onNuevo={handleNuevoUsuario}
                 />
               ) : null}
             </div>

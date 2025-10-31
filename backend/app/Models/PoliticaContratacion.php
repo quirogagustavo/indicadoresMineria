@@ -12,6 +12,7 @@ class PoliticaContratacion extends Model
     protected $table = 'politicas_contratacion';
 
     protected $fillable = [
+        'empresa_minera_id',
         'user_id',
         'igualdad_genero',
         'conciliacion_trabajo_familia',
@@ -30,6 +31,12 @@ class PoliticaContratacion extends Model
         'gestion_compliance' => 'boolean',
         'inclusion_zona_influencia' => 'boolean',
     ];
+
+    // Relación con Empresa Minera
+    public function empresaMinera()
+    {
+        return $this->belongsTo(EmpresaMinera::class, 'empresa_minera_id');
+    }
 
     // Relación con Usuario
     public function user()

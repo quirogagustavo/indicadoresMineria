@@ -1,0 +1,38 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('empresas_mineras', function (Blueprint $table) {
+            $table->id();
+            $table->string('nombre', 255);
+            $table->string('cuit', 13)->unique();
+            $table->string('domicilio', 255);
+            $table->string('localidad', 100);
+            $table->string('telefono', 50)->nullable();
+            $table->string('email', 255)->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+            
+            // Índices
+            $table->index('cuit');
+            $table->index('localidad');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('empresas_mineras');
+    }
+};

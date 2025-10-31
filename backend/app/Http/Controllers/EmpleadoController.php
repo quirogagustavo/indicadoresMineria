@@ -9,7 +9,7 @@ class EmpleadoController extends Controller
 {
     public function index(Request $request)
     {
-        $empleados = Empleado::where('user_id', $request->user()->id)
+        $empleados = Empleado::where('empresa_minera_id', $request->user()->empresa_minera_id)
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
@@ -24,7 +24,7 @@ class EmpleadoController extends Controller
             return response()->json(['message' => 'Empleado no encontrado'], 404);
         }
 
-        if ($empleado->user_id !== $request->user()->id) {
+        if ($empleado->empresa_minera_id !== $request->user()->empresa_minera_id) {
             return response()->json(['message' => 'No autorizado'], 403);
         }
 
@@ -45,6 +45,7 @@ class EmpleadoController extends Controller
         ]);
 
         $validated['user_id'] = $request->user()->id;
+        $validated['empresa_minera_id'] = $request->user()->empresa_minera_id;
 
         $empleado = Empleado::create($validated);
 
@@ -59,7 +60,7 @@ class EmpleadoController extends Controller
             return response()->json(['message' => 'Empleado no encontrado'], 404);
         }
 
-        if ($empleado->user_id !== $request->user()->id) {
+        if ($empleado->empresa_minera_id !== $request->user()->empresa_minera_id) {
             return response()->json(['message' => 'No autorizado'], 403);
         }
 
@@ -87,7 +88,7 @@ class EmpleadoController extends Controller
             return response()->json(['message' => 'Empleado no encontrado'], 404);
         }
 
-        if ($empleado->user_id !== $request->user()->id) {
+        if ($empleado->empresa_minera_id !== $request->user()->empresa_minera_id) {
             return response()->json(['message' => 'No autorizado'], 403);
         }
 

@@ -16,9 +16,9 @@ class ProveedorLocalController extends Controller
     {
         $query = ProveedorLocal::with('user:id,name,email');
 
-        // Si el usuario está autenticado, mostrar solo sus proveedores
+        // Filtrar por empresa_minera_id del usuario autenticado
         if ($request->user()) {
-            $query->where('user_id', $request->user()->id);
+            $query->where('empresa_minera_id', $request->user()->empresa_minera_id);
         }
 
         // Filtros
@@ -113,6 +113,7 @@ class ProveedorLocalController extends Controller
         try {
             $data = $request->all();
             $data['user_id'] = $request->user()->id;
+            $data['empresa_minera_id'] = $request->user()->empresa_minera_id;
             
             $proveedor = ProveedorLocal::create($data);
 
@@ -131,10 +132,18 @@ class ProveedorLocalController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
         try {
             $proveedor = ProveedorLocal::findOrFail($id);
+            
+            // Verificar que el proveedor pertenezca a la empresa del usuario
+            if ($proveedor->empresa_minera_id !== $request->user()->empresa_minera_id) {
+                return response()->json([
+                    'message' => 'No tiene permiso para ver este proveedor'
+                ], 403);
+            }
+            
             return response()->json($proveedor);
         } catch (\Exception $e) {
             return response()->json([
@@ -150,6 +159,13 @@ class ProveedorLocalController extends Controller
     {
         try {
             $proveedor = ProveedorLocal::findOrFail($id);
+
+            // Verificar que el proveedor pertenezca a la empresa del usuario
+            if ($proveedor->empresa_minera_id !== $request->user()->empresa_minera_id) {
+                return response()->json([
+                    'message' => 'No tiene permiso para modificar este proveedor'
+                ], 403);
+            }
 
             $validator = Validator::make($request->all(), [
                 'razon_social' => 'sometimes|required|string|max:255',
@@ -222,14 +238,29 @@ class ProveedorLocalController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        $proveedor = ProveedorLocal::findOrFail($id);
-        $proveedor->delete();
-        
-        return response()->json([
-            'message' => 'Proveedor eliminado correctamente'
-        ], 200);
+        try {
+            $proveedor = ProveedorLocal::findOrFail($id);
+            
+            // Verificar que el proveedor pertenezca a la empresa del usuario
+            if ($proveedor->empresa_minera_id !== $request->user()->empresa_minera_id) {
+                return response()->json([
+                    'message' => 'No tiene permiso para eliminar este proveedor'
+                ], 403);
+            }
+            
+            $proveedor->delete();
+            
+            return response()->json([
+                'message' => 'Proveedor eliminado correctamente'
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Error al eliminar el proveedor',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
     
     public function getCategoriasBienes()

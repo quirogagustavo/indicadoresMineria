@@ -138,6 +138,54 @@
   cursor: not-allowed;
 }
 
+.register-company-link {
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid #e1e1e1;
+}
+
+.divider-text {
+  text-align: center;
+  color: #999;
+  font-size: 13px;
+  margin: 0 0 15px 0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn-secondary {
+  background: white;
+  color: #667eea;
+  border: 2px solid #667eea;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #667eea;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.register-company-hint {
+  text-align: center;
+  color: #999;
+  font-size: 12px;
+  margin: 10px 0 0 0;
+  line-height: 1.5;
+}
+
 @media (max-width: 480px) {
   .login-card {
     padding: 30px 20px;

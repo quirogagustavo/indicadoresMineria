@@ -9,6 +9,9 @@ use App\Http\Controllers\FichaAccionController;
 use App\Http\Controllers\PoliticaContratacionController;
 use App\Http\Controllers\CapacitacionController;
 use App\Http\Controllers\EmpleadoController;
+use App\Http\Controllers\EmpresaMineraController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\VerificacionEmpresaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,12 +26,52 @@ use App\Http\Controllers\EmpleadoController;
 
 // Rutas de autenticación públicas
 Route::post('/register', [AuthController::class, 'register']);
+Route::post('/register-with-company', [AuthController::class, 'registerWithCompany']);
 Route::post('/login', [AuthController::class, 'login']);
 
 // Rutas protegidas con autenticación
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+});
+
+// Rutas de verificación de empresas (solo super_admin)
+Route::middleware('auth:sanctum')->prefix('verificacion')->group(function () {
+    Route::get('/pendientes', [VerificacionEmpresaController::class, 'pendientes']);
+    Route::get('/empresas', [VerificacionEmpresaController::class, 'index']);
+    Route::post('/{id}/aprobar', [VerificacionEmpresaController::class, 'aprobar']);
+    Route::post('/{id}/rechazar', [VerificacionEmpresaController::class, 'rechazar']);
+    Route::post('/{id}/suspender', [VerificacionEmpresaController::class, 'suspender']);
+    Route::post('/{id}/reactivar', [VerificacionEmpresaController::class, 'reactivar']);
+});
+
+// Rutas de empresas mineras (requieren autenticación)
+Route::middleware('auth:sanctum')->prefix('empresas-mineras')->group(function () {
+    Route::get('/', [EmpresaMineraController::class, 'index']);
+    Route::get('/{id}', [EmpresaMineraController::class, 'show'])->where('id', '[0-9]+');
+    Route::get('/{id}/estadisticas', [EmpresaMineraController::class, 'estadisticas']);
+    Route::get('/{id}/usuarios', [UserController::class, 'porEmpresa']);
+    
+    // Operaciones de escritura requieren empresa activa
+    Route::middleware('empresa.activa')->group(function () {
+        Route::post('/', [EmpresaMineraController::class, 'store']);
+        Route::put('/{id}', [EmpresaMineraController::class, 'update']);
+        Route::delete('/{id}', [EmpresaMineraController::class, 'destroy']);
+    });
+});
+
+// Rutas de gestión de usuarios (requieren autenticación)
+Route::middleware('auth:sanctum')->prefix('usuarios')->group(function () {
+    Route::get('/', [UserController::class, 'index']);
+    Route::get('/{id}', [UserController::class, 'show'])->where('id', '[0-9]+');
+    
+    // Operaciones de escritura requieren empresa activa
+    Route::middleware('empresa.activa')->group(function () {
+        Route::post('/', [UserController::class, 'store']);
+        Route::put('/{id}', [UserController::class, 'update']);
+        Route::delete('/{id}', [UserController::class, 'destroy']);
+        Route::post('/{id}/vincular-empresa', [UserController::class, 'vincularEmpresa']);
+    });
 });
 
 // Rutas públicas de proveedores locales (solo lectura de opciones)
@@ -40,8 +83,8 @@ Route::prefix('proveedores-locales')->group(function () {
     Route::get('/categorias-arca', [ProveedorLocalController::class, 'categoriasArca']);
 });
 
-// Rutas protegidas de proveedores locales (requieren autenticación)
-Route::middleware('auth:sanctum')->prefix('proveedores-locales')->group(function () {
+// Rutas protegidas de proveedores locales (requieren autenticación y empresa activa)
+Route::middleware(['auth:sanctum', 'empresa.activa'])->prefix('proveedores-locales')->group(function () {
     // Rutas de listado y detalle
     Route::get('/', [ProveedorLocalController::class, 'index']);
     Route::get('/estadisticas', [ProveedorLocalController::class, 'estadisticas']);
@@ -62,8 +105,8 @@ Route::prefix('fichas-accion')->group(function () {
     Route::get('/rubros-economicos', [FichaAccionController::class, 'rubrosEconomicos']);
 });
 
-// Rutas protegidas de fichas de acción (requieren autenticación)
-Route::middleware('auth:sanctum')->prefix('fichas-accion')->group(function () {
+// Rutas protegidas de fichas de acción (requieren autenticación y empresa activa)
+Route::middleware(['auth:sanctum', 'empresa.activa'])->prefix('fichas-accion')->group(function () {
     Route::get('/', [FichaAccionController::class, 'index']);
     Route::get('/{id}', [FichaAccionController::class, 'show'])->where('id', '[0-9]+');
     Route::post('/', [FichaAccionController::class, 'store']);
@@ -72,8 +115,8 @@ Route::middleware('auth:sanctum')->prefix('fichas-accion')->group(function () {
     Route::post('/importar', [FichaAccionController::class, 'importarCSV']);
 });
 
-// Rutas protegidas de políticas de contratación (requieren autenticación)
-Route::middleware('auth:sanctum')->prefix('politicas-contratacion')->group(function () {
+// Rutas protegidas de políticas de contratación (requieren autenticación y empresa activa)
+Route::middleware(['auth:sanctum', 'empresa.activa'])->prefix('politicas-contratacion')->group(function () {
     Route::get('/', [PoliticaContratacionController::class, 'index']);
     Route::get('/{id}', [PoliticaContratacionController::class, 'show'])->where('id', '[0-9]+');
     Route::post('/', [PoliticaContratacionController::class, 'store']);
@@ -81,8 +124,8 @@ Route::middleware('auth:sanctum')->prefix('politicas-contratacion')->group(funct
     Route::delete('/{id}', [PoliticaContratacionController::class, 'destroy']);
 });
 
-// Rutas protegidas de capacitaciones (requieren autenticación)
-Route::middleware('auth:sanctum')->prefix('capacitaciones')->group(function () {
+// Rutas protegidas de capacitaciones (requieren autenticación y empresa activa)
+Route::middleware(['auth:sanctum', 'empresa.activa'])->prefix('capacitaciones')->group(function () {
     Route::get('/', [CapacitacionController::class, 'index']);
     Route::get('/{id}', [CapacitacionController::class, 'show'])->where('id', '[0-9]+');
     Route::post('/', [CapacitacionController::class, 'store']);
@@ -91,8 +134,8 @@ Route::middleware('auth:sanctum')->prefix('capacitaciones')->group(function () {
     Route::get('/{id}/descargar', [CapacitacionController::class, 'descargarArchivo']);
 });
 
-// Rutas protegidas de empleados (requieren autenticación)
-Route::middleware('auth:sanctum')->prefix('empleados')->group(function () {
+// Rutas protegidas de empleados (requieren autenticación y empresa activa)
+Route::middleware(['auth:sanctum', 'empresa.activa'])->prefix('empleados')->group(function () {
     Route::get('/', [EmpleadoController::class, 'index']);
     Route::get('/{id}', [EmpleadoController::class, 'show'])->where('id', '[0-9]+');
     Route::post('/', [EmpleadoController::class, 'store']);
